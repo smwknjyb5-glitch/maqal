@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مولّد المقالات</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2F6;--paper:#fff;--ink:#1B2A41;--soft:#5B6B82;--acc:#0F766E;--line:#D5DEE8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121A26;--paper:#1B2636;--ink:#E6EDF5;--soft:#9AABC0;--acc:#2DD4BF;--line:#2C3B50;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif}
+header{padding:28px 20px 10px;max-width:980px;margin:auto}
+h1{font-size:2.3rem;margin:0;font-weight:800}
+header p{color:var(--soft);margin:.3rem 0 0}
+main{max-width:980px;margin:auto;padding:10px 20px 40px;display:grid;grid-template-columns:320px 1fr;gap:22px}
+@media(max-width:780px){main{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;align-self:start}
+label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 14px;cursor:pointer}
+.go{width:100%;margin-top:16px;background:var(--acc);color:#fff;font-size:1.05rem}
+.go:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#gem{display:none}
+small{color:var(--soft)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:34px 38px;min-height:420px}
+#art{font-family:"Noto Naskh Arabic",serif;font-size:1.12rem;line-height:2;max-width:68ch}
+#art h2{font-size:1.7rem;line-height:1.5;margin:0 0 .8rem;border-bottom:3px solid var(--acc);padding-bottom:.4rem}
+#art h3{font-size:1.25rem;margin:1.4rem 0 .4rem;color:var(--acc)}
+#art[dir=ltr]{font-family:Georgia,serif}
+.empty{color:var(--soft);font-family:Tajawal,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools button{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.err{color:#B42318}
+@media print{header,.panel,.tools{display:none}main{display:block;padding:0}.sheet{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><h1>مولّد المقالات</h1><p>اكتب الموضوع، اختر النوع والطول، ثم اضغط «أنشئ المقال».</p></header>
+<main>
+<section class="panel">
+<label for="topic">موضوع المقال</label>
+<textarea id="topic" placeholder="مثال: أهمية المطالعة في حياة التلميذ"></textarea>
+<label for="kind">نوع المقال</label>
+<select id="kind"><option>مقال تربوي</option><option>مقال علمي</option><option>مقال أدبي</option><option>مقال اجتماعي</option><option>مقال ديني</option><option>مقال فلسفي (طريقة جدلية)</option><option>تعبير كتابي للتلاميذ</option></select>
+<div class="row">
+<div><label for="lang">اللغة</label><select id="lang"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></div>
+<div><label for="len">الطول</label><select id="len"><option value="300">قصير (300 كلمة)</option><option value="600" selected>متوسط (600)</option><option value="1000">طويل (1000)</option></select></div>
+</div>
+<label for="lvl">المستوى</label>
+<select id="lvl"><option>عام</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option><option>جامعي</option></select>
+<label for="notes">توجيهات إضافية (اختياري)</label>
+<input id="notes" placeholder="مثال: أضف أمثلة من الواقع الجزائري">
+<label for="prov">مصدر الذكاء الاصطناعي</label>
+<select id="prov"><option value="pol">Pollinations (مجاني بلا مفتاح)</option><option value="gem">Google Gemini (بمفتاح API)</option></select>
+<div id="gem">
+<label for="key">مفتاح Gemini</label><input id="key" type="password" placeholder="AIza...">
+<label for="model">اسم النموذج</label><input id="model" value="gemini-flash-latest" dir="ltr">
+<small>إن ظهر خطأ 404 فغيّر اسم النموذج إلى المقترح في رسالة الخطأ.</small>
+</div>
+<button class="go" id="go">أنشئ المقال</button>
+</section>
+<section>
+<div class="tools"><button id="copy">نسخ</button><button id="print">طباعة / PDF</button><button id="dl">حفظ HTML</button><button id="txt">حفظ نص</button></div>
+<article class="sheet"><div id="art"><p class="empty">سيظهر المقال هنا.</p></div></article>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$('key').value=st.get('mq_key')||'';$('model').value=st.get('mq_model')||'gemini-flash-latest';
+$('prov').value=st.get('mq_prov')||'pol';
+const toggle=()=>$('gem').style.display=$('prov').value==='gem'?'block':'none';
+$('prov').onchange=toggle;toggle();
+let raw='';
+function prompt(){
+ const L={ar:'العربية الفصحى',fr:'الفرنسية',en:'الإنجليزية'}[$('lang').value];
+ return `اكتب ${$('kind').value} باللغة ${L} حول الموضوع: «${$('topic').value.trim()}».
+الطول: حوالي ${$('len').value} كلمة. المستوى: ${$('lvl').value}.
+البنية: عنوان في سطر يبدأ بـ "## "، ثم مقدمة، ثم عرض بعناوين فرعية تبدأ بـ "### "، ثم خاتمة.
+اكتب فقرات متماسكة بلا رموز تنسيق أخرى. ${$('notes').value}`;
+}
+async function viaPol(p){
+ const r=await fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:p}],model:'openai'})});
+ if(!r.ok)throw new Error('تعذّر الاتصال بـ Pollinations ('+r.status+')');
+ return r.text();
+}
+async function viaGem(p){
+ const k=$('key').value.trim(),m=$('model').value.trim();
+ if(!k)throw new Error('أدخل مفتاح Gemini أولاً.');
+ st.set('mq_key',k);st.set('mq_model',m);
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
+ const d=await r.json();
+ if(!r.ok)throw new Error('خطأ Gemini ('+r.status+'): '+(d.error?.message||''));
+ return d.candidates?.[0]?.content?.parts?.map(x=>x.text).join('')||'';
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function render(t){
+ return t.replace(/\*\*/g,'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>
+  /^#{1,2}\s/.test(l)?`<h2>${esc(l.replace(/^#+\s*/,''))}</h2>`:
+  /^#{3,}\s/.test(l)?`<h3>${esc(l.replace(/^#+\s*/,''))}</h3>`:`<p>${esc(l.replace(/^[-*]\s/,'• '))}</p>`).join('');
+}
+$('go').onclick=async()=>{
+ if(!$('topic').value.trim()){$('art').innerHTML='<p class="err">اكتب موضوع المقال أولاً.</p>';return}
+ st.set('mq_prov',$('prov').value);
+ const b=$('go');b.disabled=true;b.textContent='جارٍ الكتابة…';
+ $('art').dir=$('lang').value==='ar'?'rtl':'ltr';
+ try{raw=await($('prov').value==='gem'?viaGem:viaPol)(prompt());$('art').innerHTML=render(raw)}
+ catch(e){$('art').innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+ b.disabled=false;b.textContent='أنشئ المقال';
+};
+function save(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
+const plain=()=>raw.replace(/^#+\s*/gm,'').replace(/\*\*/g,'');
+$('copy').onclick=()=>raw&&navigator.clipboard.writeText(plain()).then(()=>{$('copy').textContent='تم النسخ';setTimeout(()=>$('copy').textContent='نسخ',1500)});
+$('print').onclick=()=>window.print();
+$('txt').onclick=()=>raw&&save(plain(),'maqal.txt','text/plain');
+$('dl').onclick=()=>raw&&save(`<!DOCTYPE html><html lang="${$('lang').value}" dir="${$('art').dir}"><meta charset="UTF-8"><title>مقال</title><body style="max-width:720px;margin:40px auto;font-family:'Noto Naskh Arabic',serif;line-height:2;font-size:18px">${$('art').innerHTML}</body></html>`,'maqal.html','text/html');
+</script>
+</body>
+</html>
